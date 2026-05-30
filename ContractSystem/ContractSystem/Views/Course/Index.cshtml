@@ -2,9 +2,12 @@
     var courses = ViewBag.Courses as List<ContractSystem.Models.Course>;
 }
 
-<h2>可選課程</h2>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="m-0">可選課程</h2>
+    <a asp-action="Create" class="btn btn-primary">新增課程</a>
+</div>
 <table class="table">
-    <thead><tr><th>課程代碼</th><th>課程名稱</th><th>學分</th></tr></thead>
+    <thead><tr><th>課程代碼</th><th>課程名稱</th><th>學分</th><th>操作</th></tr></thead>
     <tbody>
         @foreach(var c in courses)
         {
@@ -12,6 +15,11 @@
                 <td>@c.Code</td>
                 <td>@c.Title</td>
                 <td>@c.Credits</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">詳細</a>
+                    <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary ms-1">編輯</a>
+                    <a asp-action="Delete" asp-route-id="@c.Id" class="btn btn-sm btn-danger ms-1">刪除</a>
+                </td>
             </tr>
         }
     </tbody>

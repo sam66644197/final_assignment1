@@ -4,7 +4,7 @@
     int? selectedId = ViewBag.SelectedStudentId as int?;
 }
 
-<h2>退選課程（個別退選按鈕）</h2>
+<h2>退選課程</h2>
 @if (selectedId.HasValue)
 {
     var s = students.FirstOrDefault(st => st.Id == selectedId.Value);

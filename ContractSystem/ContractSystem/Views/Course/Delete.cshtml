@@ -1,0 +1,17 @@
+@model ContractSystem.Models.Course
+
+<h2>刪除課程</h2>
+<div class="alert alert-danger">確定要刪除下列課程？此操作會從學生的已選課中移除此課程。</div>
+<dl class="row">
+    <dt class="col-sm-2">代碼</dt>
+    <dd class="col-sm-10">@Model.Code</dd>
+    <dt class="col-sm-2">名稱</dt>
+    <dd class="col-sm-10">@Model.Title</dd>
+    <dt class="col-sm-2">學分</dt>
+    <dd class="col-sm-10">@Model.Credits</dd>
+</dl>
+<form asp-action="DeleteConfirmed" method="post">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <button class="btn btn-danger">刪除</button>
+    <a asp-action="Index" class="btn btn-secondary ms-2">取消</a>
+</form>

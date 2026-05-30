@@ -28,6 +28,73 @@ namespace ContractSystem.Controllers
             return View();
         }
 
+        // Course CRUD - Details
+        public IActionResult Details(int id)
+        {
+            var course = _courses.FirstOrDefault(c => c.Id == id);
+            if (course == null) return NotFound();
+            return View(course);
+        }
+
+        // Course CRUD - Create
+        public IActionResult Create()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public IActionResult Create(Course model)
+        {
+            if (!ModelState.IsValid) return View(model);
+            model.Id = _courses.Any() ? _courses.Max(c => c.Id) + 1 : 1;
+            _courses.Add(model);
+            return RedirectToAction("Index");
+        }
+
+        // Course CRUD - Edit
+        public IActionResult Edit(int id)
+        {
+            var course = _courses.FirstOrDefault(c => c.Id == id);
+            if (course == null) return NotFound();
+            return View(course);
+        }
+
+        [HttpPost]
+        public IActionResult Edit(Course model)
+        {
+            if (!ModelState.IsValid) return View(model);
+            var course = _courses.FirstOrDefault(c => c.Id == model.Id);
+            if (course == null) return NotFound();
+            course.Code = model.Code;
+            course.Title = model.Title;
+            course.Credits = model.Credits;
+            return RedirectToAction("Index");
+        }
+
+        // Course CRUD - Delete
+        public IActionResult Delete(int id)
+        {
+            var course = _courses.FirstOrDefault(c => c.Id == id);
+            if (course == null) return NotFound();
+            return View(course);
+        }
+
+        [HttpPost]
+        public IActionResult DeleteConfirmed(int id)
+        {
+            var course = _courses.FirstOrDefault(c => c.Id == id);
+            if (course != null)
+            {
+                // remove from course list and unenroll from students
+                _courses.Remove(course);
+                foreach (var s in _students)
+                {
+                    s.EnrolledCourseIds.Remove(id);
+                }
+            }
+            return RedirectToAction("Index");
+        }
+
         public IActionResult Students()
         {
             ViewBag.Students = _students;

@@ -1,0 +1,26 @@
+@{
+    var students = ViewBag.Students as List<ContractSystem.Models.Student>;
+}
+
+<h2>學生清單</h2>
+<p>
+    <a asp-action="Create" class="btn btn-primary">新增學生</a>
+</p>
+<table class="table">
+    <thead><tr><th>姓名</th><th>學號</th><th>學分上限</th><th>操作</th></tr></thead>
+    <tbody>
+        @foreach(var s in students)
+        {
+            <tr>
+                <td>@s.Name</td>
+                <td>@s.StudentNumber</td>
+                <td>@s.CreditLimit</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@s.Id" class="btn btn-sm btn-outline-secondary">詳細</a>
+                    <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-secondary ms-1">編輯</a>
+                    <a asp-action="Delete" asp-route-id="@s.Id" class="btn btn-sm btn-danger ms-1">刪除</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

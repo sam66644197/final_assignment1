@@ -1,0 +1,12 @@
+@model ContractSystem.Models.Course
+
+<h2>課程詳細</h2>
+<dl class="row">
+    <dt class="col-sm-2">代碼</dt>
+    <dd class="col-sm-10">@Model.Code</dd>
+    <dt class="col-sm-2">名稱</dt>
+    <dd class="col-sm-10">@Model.Title</dd>
+    <dt class="col-sm-2">學分</dt>
+    <dd class="col-sm-10">@Model.Credits</dd>
+</dl>
+<a asp-action="Index" class="btn btn-secondary">回課程列表</a>

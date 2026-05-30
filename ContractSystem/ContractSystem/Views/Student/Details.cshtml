@@ -1,0 +1,28 @@
+@model ContractSystem.Models.Student
+
+<h2>學生詳細</h2>
+<dl class="row">
+    <dt class="col-sm-2">姓名</dt>
+    <dd class="col-sm-10">@Model.Name</dd>
+    <dt class="col-sm-2">學號</dt>
+    <dd class="col-sm-10">@Model.StudentNumber</dd>
+    <dt class="col-sm-2">學分上限</dt>
+    <dd class="col-sm-10">@Model.CreditLimit</dd>
+    <dt class="col-sm-2">已選課程</dt>
+    <dd class="col-sm-10">
+        @if (!Model.EnrolledCourseIds.Any())
+        {
+            <div>尚未選課</div>
+        }
+        else
+        {
+            foreach(var cid in Model.EnrolledCourseIds)
+            {
+                var course = (List<ContractSystem.Models.Course>?)typeof(ContractSystem.Controllers.CourseController).GetField("_courses", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?.GetValue(null);
+                var c = course?.FirstOrDefault(x => x.Id == cid);
+                if (c != null) { <div>@c.Code - @c.Title (@c.Credits)</div> }
+            }
+        }
+    </dd>
+</dl>
+<a asp-action="Index" class="btn btn-secondary">回學生列表</a>
