@@ -1,0 +1,15 @@
+@model ContractSystem.Models.Student
+
+<h2>調整學分上限 - @Model.Name (@Model.StudentNumber)</h2>
+<form asp-action="AdjustCreditLimitPost" method="post">
+    <input type="hidden" name="studentId" value="@Model.Id" />
+    <div class="mb-3">
+        <label class="form-label">目前上限： @Model.CreditLimit</label>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">新的學分上限</label>
+        <input type="number" name="creditLimit" class="form-control" value="@Model.CreditLimit" min="0" />
+    </div>
+    <button class="btn btn-primary">儲存</button>
+    <a asp-action="Students" class="btn btn-secondary ms-2">取消</a>
+</form>

@@ -1,0 +1,83 @@
+@{
+    var students = ViewBag.Students as List<ContractSystem.Models.Student>;
+    var courses = ViewBag.Courses as List<ContractSystem.Models.Course> ?? new List<ContractSystem.Models.Course>();
+    int? selectedId = ViewBag.SelectedStudentId as int?;
+}
+
+<h2>退選課程（個別退選按鈕）</h2>
+@if (selectedId.HasValue)
+{
+    var s = students.FirstOrDefault(st => st.Id == selectedId.Value);
+    if (s == null)
+    {
+        <div class="alert alert-warning">找不到學生</div>
+    }
+    else
+    {
+        <h4>學生：@s.Name (@s.StudentNumber)</h4>
+        <table class="table">
+            <thead><tr><th>課程</th><th>操作</th></tr></thead>
+            <tbody>
+                @if (!s.EnrolledCourseIds.Any())
+                {
+                    <tr><td colspan="2">尚未選課</td></tr>
+                }
+                else
+                {
+                    foreach(var cid in s.EnrolledCourseIds)
+                    {
+                        var course = courses.FirstOrDefault(c => c.Id == cid);
+                        if (course != null)
+                        {
+                            <tr>
+                                <td>@course.Code - @course.Title</td>
+                                <td>
+                                    <form asp-action="UnenrollCourse" method="post">
+                                        <input type="hidden" name="studentId" value="@s.Id" />
+                                        <input type="hidden" name="courseId" value="@course.Id" />
+                                        <button class="btn btn-danger">退選</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                }
+            </tbody>
+        </table>
+    }
+}
+else
+{
+    <table class="table">
+        <thead><tr><th>學生</th><th>學號</th><th>已選課程</th><th>操作</th></tr></thead>
+        <tbody>
+            @foreach(var s in students)
+            {
+                <tr>
+                    <td>@s.Name</td>
+                    <td>@s.StudentNumber</td>
+                    <td>
+                        @if (!s.EnrolledCourseIds.Any())
+                        {
+                            <span>尚未選課</span>
+                        }
+                        else
+                        {
+                            foreach(var cid in s.EnrolledCourseIds)
+                            {
+                                var course = courses.FirstOrDefault(c => c.Id == cid);
+                                if (course != null)
+                                {
+                                    <div>@course.Code - @course.Title</div>
+                                }
+                            }
+                        }
+                    </td>
+                    <td>
+                        <a asp-action="UnenrollAll" asp-route-studentId="@s.Id" class="btn btn-sm btn-outline-primary">前往該學生退選</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

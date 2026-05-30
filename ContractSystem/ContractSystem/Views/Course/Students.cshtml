@@ -1,0 +1,53 @@
+@{
+    var students = ViewBag.Students as List<ContractSystem.Models.Student>;
+    var courses = ViewBag.Courses as List<ContractSystem.Models.Course> ?? new List<ContractSystem.Models.Course>();
+}
+
+<h2>學生與選課</h2>
+
+<table class="table">
+    <thead><tr><th>姓名</th><th>學號</th><th>已選課程</th><th>操作</th></tr></thead>
+    <tbody>
+        @foreach(var s in students)
+        {
+            <tr>
+                <td>@s.Name</td>
+                <td>@s.StudentNumber</td>
+                <td>
+                    @if (!s.EnrolledCourseIds.Any())
+                    {
+                        <span>尚未選課</span>
+                    }
+                    else
+                    {
+                        foreach(var cid in s.EnrolledCourseIds)
+                        {
+                            var course = courses.FirstOrDefault(c => c.Id == cid);
+                            if (course != null)
+                            {
+                                <div>@course.Code - @course.Title (@course.Credits) </div>
+                            }
+                        }
+                    }
+                </td>
+                <td>
+                    <form asp-action="Enroll" method="post" style="display:inline">
+                        <input type="hidden" name="studentId" value="@s.Id" />
+                        <select name="courseId" class="form-select d-inline" style="width:auto">
+                            @foreach(var c in courses)
+                            {
+                                <option value="@c.Id">@c.Code - @c.Title (@c.Credits)</option>
+                            }
+                        </select>
+                        <button class="btn btn-primary">加選</button>
+                    </form>
+
+                    @if (TempData[$"EnrollError_" + s.Id] != null)
+                    {
+                        <div class="text-danger mt-1">@TempData[$"EnrollError_" + s.Id]</div>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

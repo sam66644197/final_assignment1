@@ -1,0 +1,21 @@
+@{
+    var students = ViewBag.Students as List<ContractSystem.Models.Student>;
+}
+
+<h2>調整限修（學生列表）</h2>
+<table class="table">
+    <thead><tr><th>姓名</th><th>學號</th><th>目前上限</th><th>操作</th></tr></thead>
+    <tbody>
+        @foreach(var s in students)
+        {
+            <tr>
+                <td>@s.Name</td>
+                <td>@s.StudentNumber</td>
+                <td>@s.CreditLimit</td>
+                <td>
+                    <a asp-action="AdjustCreditLimit" asp-route-studentId="@s.Id" class="btn btn-sm btn-outline-secondary">調整</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
