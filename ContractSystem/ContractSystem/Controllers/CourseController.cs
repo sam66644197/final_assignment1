@@ -18,12 +18,16 @@ namespace ContractSystem.Controllers
 
         private static List<Student> _students = new()
         {
-            new Student { Id=1, Name = "Alice", StudentNumber = "S001", CreditLimit = 6 },
-            new Student { Id=2, Name = "Bob", StudentNumber = "S002", CreditLimit = 9 },
+            new Student { Id=1, Name = "Alice", StudentNumber = "S001", CreditLimit = 6, Username = "alice", Password = "pass1" },
+            new Student { Id=2, Name = "Bob", StudentNumber = "S002", CreditLimit = 9, Username = "bob", Password = "pass2" },
         };
 
         public IActionResult Index()
         {
+            // require login to view course list
+            if (HttpContext.Session.GetInt32("StudentId") == null)
+                return RedirectToAction("Login", "Auth");
+
             ViewBag.Courses = _courses;
             return View();
         }
@@ -97,7 +101,16 @@ namespace ContractSystem.Controllers
 
         public IActionResult Students()
         {
-            ViewBag.Students = _students;
+            // require login to view students/selection
+            if (HttpContext.Session.GetInt32("StudentId") == null)
+                return RedirectToAction("Login", "Auth");
+
+            var sid = HttpContext.Session.GetInt32("StudentId");
+            // show only the logged-in student's data
+            var student = _students.FirstOrDefault(s => s.Id == sid.Value);
+            if (student == null) return NotFound();
+
+            ViewBag.Students = new List<Student> { student };
             ViewBag.Courses = _courses;
             return View();
         }
@@ -105,6 +118,9 @@ namespace ContractSystem.Controllers
         [HttpPost]
         public IActionResult Enroll(int studentId, int courseId)
         {
+            if (HttpContext.Session.GetInt32("StudentId") == null)
+                return RedirectToAction("Login", "Auth");
+
             var student = _students.FirstOrDefault(s => s.Id == studentId);
             var course = _courses.FirstOrDefault(c => c.Id == courseId);
             if (student == null || course == null) return NotFound();
@@ -127,6 +143,9 @@ namespace ContractSystem.Controllers
         [HttpPost]
         public IActionResult Unenroll(int studentId, int courseId)
         {
+            if (HttpContext.Session.GetInt32("StudentId") == null)
+                return RedirectToAction("Login", "Auth");
+
             var student = _students.FirstOrDefault(s => s.Id == studentId);
             if (student == null) return NotFound();
             student.EnrolledCourseIds.Remove(courseId);
@@ -136,6 +155,9 @@ namespace ContractSystem.Controllers
         // 調整學生學分上限頁面 (單一學生)
         public IActionResult AdjustCreditLimit(int studentId)
         {
+            if (HttpContext.Session.GetInt32("StudentId") == null)
+                return RedirectToAction("Login", "Auth");
+
             var student = _students.FirstOrDefault(s => s.Id == studentId);
             if (student == null) return NotFound();
             return View(student);
@@ -144,6 +166,9 @@ namespace ContractSystem.Controllers
         [HttpPost]
         public IActionResult AdjustCreditLimitPost(int studentId, int creditLimit)
         {
+            if (HttpContext.Session.GetInt32("StudentId") == null)
+                return RedirectToAction("Login", "Auth");
+
             var student = _students.FirstOrDefault(s => s.Id == studentId);
             if (student == null) return NotFound();
             student.CreditLimit = creditLimit;
@@ -160,6 +185,9 @@ namespace ContractSystem.Controllers
         // 退選頁面，顯示每個學生和每門已選課程旁的退選按鈕
         public IActionResult UnenrollAll(int? studentId)
         {
+            if (HttpContext.Session.GetInt32("StudentId") == null)
+                return RedirectToAction("Login", "Auth");
+
             ViewBag.Students = _students;
             ViewBag.Courses = _courses;
             ViewBag.SelectedStudentId = studentId;
@@ -169,6 +197,9 @@ namespace ContractSystem.Controllers
         [HttpPost]
         public IActionResult UnenrollCourse(int studentId, int courseId)
         {
+            if (HttpContext.Session.GetInt32("StudentId") == null)
+                return RedirectToAction("Login", "Auth");
+
             var student = _students.FirstOrDefault(s => s.Id == studentId);
             if (student == null) return NotFound();
             student.EnrolledCourseIds.Remove(courseId);

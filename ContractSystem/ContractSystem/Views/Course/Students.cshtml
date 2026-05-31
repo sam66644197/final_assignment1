@@ -1,6 +1,7 @@
 @{
     var students = ViewBag.Students as List<ContractSystem.Models.Student>;
     var courses = ViewBag.Courses as List<ContractSystem.Models.Course> ?? new List<ContractSystem.Models.Course>();
+    var loggedInId = Context.Session.GetInt32("StudentId");
 }
 
 <h2>學生與選課</h2>
@@ -46,6 +47,9 @@
                     {
                         <div class="text-danger mt-1">@TempData[$"EnrollError_" + s.Id]</div>
                     }
+
+                    @* Show logout button for the logged-in student *@
+                    @* 登出移到 navbar，頁面內不再顯示 *@
                 </td>
             </tr>
         }
