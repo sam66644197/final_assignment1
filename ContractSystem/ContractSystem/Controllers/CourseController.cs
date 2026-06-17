@@ -115,6 +115,41 @@ namespace ContractSystem.Controllers
             return View();
         }
 
+        // 匯出登入學生的選課資料為 CSV
+        public IActionResult ExportEnrollments()
+        {
+            var sid = HttpContext.Session.GetInt32("StudentId");
+            if (sid == null) return RedirectToAction("Login", "Auth");
+
+            var student = _students.FirstOrDefault(s => s.Id == sid.Value);
+            if (student == null) return NotFound();
+
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("StudentId,Name,StudentNumber,CourseCode,CourseTitle,Credits");
+
+            if (!student.EnrolledCourseIds.Any())
+            {
+                // no enrollments - still return header only
+            }
+            else
+            {
+                foreach (var cid in student.EnrolledCourseIds)
+                {
+                    var course = _courses.FirstOrDefault(c => c.Id == cid);
+                    if (course != null)
+                    {
+                        // escape commas by quoting
+                        string line = $"{student.Id},\"{student.Name}\",{student.StudentNumber},\"{course.Code}\",\"{course.Title}\",{course.Credits}";
+                        sb.AppendLine(line);
+                    }
+                }
+            }
+
+            var bytes = System.Text.Encoding.UTF8.GetPreamble().Concat(System.Text.Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
+            var fileName = $"enrollments_{student.StudentNumber}.csv";
+            return File(bytes, "text/csv; charset=utf-8", fileName);
+        }
+
         [HttpPost]
         public IActionResult Enroll(int studentId, int courseId)
         {
